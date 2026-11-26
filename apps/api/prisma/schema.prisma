@@ -1,7 +1,19 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
-enum PaymentStatus { PENDING AWAITING_PAYMENT PAID SETTLING SETTLED FAILED }
+enum PaymentStatus {
+  PENDING
+  AWAITING_PAYMENT
+  PAID
+  SETTLING
+  SETTLED
+  FAILED
+}
 
 model Merchant {
   id                 String    @id @default(cuid())
