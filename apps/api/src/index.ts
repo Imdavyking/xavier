@@ -16,20 +16,29 @@ const FRONTEND_URLS = [
 ];
 
 const app = new Hono();
+
+// Public SDK API: any website may call it. No cookies, so no credentials.
 app.use(
-  "*",
+  "/v1/*",
+  cors({
+    origin: "*",
+    allowHeaders: ["content-type", "x-xavier-key"],
+    allowMethods: ["GET", "POST", "OPTIONS"],
+    maxAge: 86400, // cache preflight for a day
+  }),
+);
+
+// Dashboard: cookie session + CSRF, so only your own frontends.
+app.use(
+  "/api/dashboard/*",
   cors({
     origin: (origin) => (FRONTEND_URLS.includes(origin) ? origin : null),
-    allowHeaders: [
-      "content-type",
-      "x-xavier-key",
-      "x-csrf-token",
-      "x-xavier-csrf",
-    ],
+    allowHeaders: ["content-type", "x-csrf-token", "x-xavier-csrf"],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
   }),
 );
+
 app.get("/health", (c) => c.json({ ok: true }));
 app.route("/v1/payments", payments);
 app.route("/webhooks", webhooks);
