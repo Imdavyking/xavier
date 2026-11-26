@@ -1,3 +1,5 @@
+import { backendurl } from "./constants";
+
 export interface Merchant {
   id: string; name: string; email: string; picture: string | null; payoutAddress: string | null;
   publishableKey: string; secretKeyHint: string | null; allowClientAmounts: boolean;
@@ -15,7 +17,7 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
-  const res = await fetch(`/api/dashboard${path}`, {
+  const res = await fetch(`${backendurl}/api/dashboard${path}`, {
     method: init?.method ?? "GET",
     credentials: "same-origin",
     headers: { "content-type": "application/json", "x-xavier-csrf": "1" },
