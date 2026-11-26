@@ -9,7 +9,7 @@ import {
 
 export * from "./types.js";
 
-const DEFAULT_API = "https://api.xavier.dev";
+const DEFAULT_API = "https://xavier-wz5w.onrender.com";
 const TERMINAL: PaymentStatus[] = ["SETTLED", "FAILED"];
 
 const regionFromLocale = () => new Intl.Locale(navigator.language).maximize().region ?? "NG";
