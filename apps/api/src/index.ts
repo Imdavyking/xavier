@@ -20,7 +20,12 @@ app.use(
   "*",
   cors({
     origin: (origin) => (FRONTEND_URLS.includes(origin) ? origin : null),
-    allowHeaders: ["content-type", "x-xavier-key", "x-csrf-token"],
+    allowHeaders: [
+      "content-type",
+      "x-xavier-key",
+      "x-csrf-token",
+      "x-xavier-csrf",
+    ],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
   }),
