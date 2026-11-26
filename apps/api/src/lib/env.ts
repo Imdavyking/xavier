@@ -20,7 +20,7 @@ export const env = z
     // Pimlico bundler + paymaster. If unset, payments settle with a direct treasury transfer (no payer-sender).
     PIMLICO_API_KEY: z.string().min(1).optional(),
     // Optional: sponsorship policy created in the Pimlico dashboard (spend caps, allowed contracts, etc.).
-    PIMLICO_SPONSORSHIP_POLICY_ID: z.string().min(1).optional(),
+    // PIMLICO_SPONSORSHIP_POLICY_ID: z.string().min(1).optional(),
     // How long the treasury's EIP-3009 funding authorization (and thus the signed UserOp) stays valid.
     AUTH_VALIDITY_SECONDS: z.coerce.number().int().min(120).default(1200),
   })
