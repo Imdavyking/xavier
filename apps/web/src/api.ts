@@ -1,0 +1,32 @@
+export interface Merchant {
+  id: string; name: string; email: string; picture: string | null; payoutAddress: string | null;
+  publishableKey: string; secretKeyHint: string | null; allowClientAmounts: boolean;
+}
+export type PaymentStatus = "PENDING" | "AWAITING_PAYMENT" | "PAID" | "SETTLING" | "SETTLED" | "FAILED";
+export interface PaymentRow {
+  id: string; status: PaymentStatus; amountUsdg: string; reference: string | null;
+  fiat: { currency: string; amountMinor: number } | null; payerEmail: string | null; payerAccount: string | null;
+  txHash: string | null; settlementMode: string | null; failureReason: string | null; createdAt: string;
+}
+export interface Overview { windowDays: number; settledCount: number; volumeUsdg: string; byStatus: Record<string, number> }
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string) { super(code); }
+}
+
+export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  const res = await fetch(`/api/dashboard${path}`, {
+    method: init?.method ?? "GET",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json", "x-xavier-csrf": "1" },
+    body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+  });
+  const json = (await res.json().catch(() => ({}))) as { error?: { code?: string } } & T;
+  if (!res.ok) throw new ApiError(res.status, json.error?.code ?? `http_${res.status}`);
+  return json;
+}
+
+export const EXPLORER_TX = "https://sepolia.arbiscan.io/tx/";
+export const shorten = (v: string, a = 6, b = 4) => (v.length > a + b + 1 ? `${v.slice(0, a)}…${v.slice(-b)}` : v);
+export const money = (minor: number, currency: string) =>
+  new Intl.NumberFormat("en-NG", { style: "currency", currency }).format(minor / 100);

@@ -1,0 +1,10 @@
+{
+  "name": "xavier",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "packageManager": "yarn@1.22.22",
+  "scripts": {
+    "dev:api": "yarn workspace @xavier/api dev",
+    "build": "yarn workspaces run build"
+  }
+}

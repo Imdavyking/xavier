@@ -1,0 +1,49 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+enum PaymentStatus { PENDING AWAITING_PAYMENT PAID SETTLING SETTLED FAILED }
+
+model Merchant {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  googleSub          String?   @unique
+  picture            String?
+  payoutAddress      String?
+  publishableKey     String    @unique
+  secretKeyHash      String?   @unique
+  secretKeyHint      String?
+  allowClientAmounts Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  payments           Payment[]
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  merchantId       String
+  merchant         Merchant      @relation(fields: [merchantId], references: [id])
+  merchantRef      String?
+  amountUsdg       String
+  status           PaymentStatus @default(PENDING)
+  fiatCurrency     String?
+  fiatAmountMinor  Int?
+  fxRate           Float?
+  payerEmail       String?
+  payerAddress     String?
+  paystackAccess   String?
+  // Sponsored (ERC-4337) settlement. payerAddress = Web3Auth owner EOA; payerAccount = its smart account.
+  payerAccount     String?
+  userOp           Json?
+  userOpHash       String?
+  userOpSignature  String?
+  userOpValidBefore Int?
+  settlementMode   String?       // "sponsored" | "direct"
+  txHash           String?
+  failureReason    String?
+  metadata         Json?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@unique([merchantId, merchantRef])
+  @@index([merchantId, createdAt])
+}
