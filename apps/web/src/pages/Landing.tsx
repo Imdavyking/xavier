@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth";
 
-const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Counts from 0 to `to` once, on mount. Skipped entirely for reduced-motion users. */
 function useCountUp(to: number, ms = 1400, delay = 350) {
@@ -22,21 +23,36 @@ function useCountUp(to: number, ms = 1400, delay = 350) {
   return v;
 }
 
-const fmt = (n: number, d = 2) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (n: number, d = 2) =>
+  n.toLocaleString("en-US", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d,
+  });
 
 function PaymentExample() {
   const p = useCountUp(1);
   const done = p >= 1;
   return (
-    <figure className="flow" aria-label="Example payment: a customer pays 3,214,500 naira and the merchant receives 2,000 USDG">
+    <figure
+      className="flow"
+      aria-label="Example payment: a customer pays 3,214,500 naira and the merchant receives 2,000 USDG"
+    >
       <div className="flow-end">
         <span className="flow-who">Customer pays</span>
         <strong className="flow-amt naira">₦{fmt(3_214_500 * p)}</strong>
-        <span className="flow-how">Card, bank transfer or USSD through Paystack</span>
+        <span className="flow-how">
+          Card, bank transfer or USSD through Paystack
+        </span>
       </div>
       <div className="flow-track" aria-hidden="true">
-        <span className="flow-line"><i style={{ transform: `scaleX(${p})` }} /></span>
-        <span className="flow-rate">1 USDG = ₦1,607.25<br />locked at checkout</span>
+        <span className="flow-line">
+          <i style={{ transform: `scaleX(${p})` }} />
+        </span>
+        <span className="flow-rate">
+          1 USDG = ₦1,607.25
+          <br />
+          locked at checkout
+        </span>
       </div>
       <div className="flow-end">
         <span className="flow-who">You receive</span>
@@ -53,10 +69,22 @@ function PaymentExample() {
 }
 
 const steps = [
-  { t: "Customer signs in", d: "They log in with Google through Web3Auth. There is no wallet to install and no gas to buy." },
-  { t: "They see the price in naira", d: "Xavier converts your USDG price at a rate locked for that payment, so the amount can't drift mid-checkout." },
-  { t: "They pay with Paystack", d: "Card, bank transfer or USSD. Xavier checks the amount and currency against the locked quote before it moves any funds." },
-  { t: "You receive USDG", d: "It's sent to your payout address on Arbitrum. The transaction shows the customer's account as the sender, and you get the hash." },
+  {
+    t: "Customer signs in",
+    d: "They log in with Google through Web3Auth. There is no wallet to install and no gas to buy.",
+  },
+  {
+    t: "They see the price in naira",
+    d: "Xavier converts your USDG price at a rate locked for that payment, so the amount can't drift mid-checkout.",
+  },
+  {
+    t: "They pay with Paystack",
+    d: "Card, bank transfer or USSD. Xavier checks the amount and currency against the locked quote before it moves any funds.",
+  },
+  {
+    t: "You receive USDG",
+    d: "It's sent to your payout address on Arbitrum. The transaction shows the customer's account as the sender, and you get the hash.",
+  },
 ];
 
 const serverCode = `const res = await fetch("https://api.xavier.dev/v1/payments", {
@@ -69,31 +97,49 @@ const serverCode = `const res = await fetch("https://api.xavier.dev/v1/payments"
 });
 const { id } = await res.json();`;
 
-const browserCode = `import { Xavier } from "@xavier/sdk";
+const browserCode = `import { Xavier } from "@xaviersdk/sdk";
 
 const xavier = new Xavier({ publishableKey: "xv_pk_…" });
 const result = await xavier.pay({ paymentId: id });
 // result.status === "SETTLED", result.txHash`;
 
 const facts = [
-  ["Rate locked per payment", "Customers see the final naira price before they pay. A market move doesn't change a payment that's already open."],
-  ["No wallet for customers", "Signing in with Google creates one for them, and Xavier covers the network fees."],
-  ["Payments you can verify", "Every settled payment has an Arbitrum transaction hash, listed in your dashboard."],
-  ["Keys stay on your server", "Secret keys are shown once and stored hashed. Create the payment server-side so amounts can't be edited in the browser."],
+  [
+    "Rate locked per payment",
+    "Customers see the final naira price before they pay. A market move doesn't change a payment that's already open.",
+  ],
+  [
+    "No wallet for customers",
+    "Signing in with Google creates one for them, and Xavier covers the network fees.",
+  ],
+  [
+    "Payments you can verify",
+    "Every settled payment has an Arbitrum transaction hash, listed in your dashboard.",
+  ],
+  [
+    "Keys stay on your server",
+    "Secret keys are shown once and stored hashed. Create the payment server-side so amounts can't be edited in the browser.",
+  ],
 ];
 
 export default function Landing() {
   const { merchant } = useAuth();
-  const cta = merchant ? { to: "/dashboard", label: "Open dashboard" } : { to: "/login", label: "Get your API key" };
+  const cta = merchant
+    ? { to: "/dashboard", label: "Open dashboard" }
+    : { to: "/login", label: "Get your API key" };
   return (
     <>
       <header className="nav">
-        <Link to="/" className="wordmark">Xavier</Link>
+        <Link to="/" className="wordmark">
+          Xavier
+        </Link>
         <nav aria-label="Main">
           <a href="#how">How it works</a>
           <a href="#developers">Developers</a>
           {!merchant && <Link to="/login">Log in</Link>}
-          <Link to={cta.to} className="btn btn-sm">{cta.label}</Link>
+          <Link to={cta.to} className="btn btn-sm">
+            {cta.label}
+          </Link>
         </nav>
       </header>
 
@@ -102,14 +148,22 @@ export default function Landing() {
           <div className="hero-copy">
             <h1>Get paid in USDG. Your customers pay in naira.</h1>
             <p className="lede">
-              Xavier turns a naira payment into USDG in your wallet. Customers sign in with Google, see the price in their own
-              currency and pay. You get an on-chain transaction for every order.
+              Xavier turns a naira payment into USDG in your wallet. Customers
+              sign in with Google, see the price in their own currency and pay.
+              You get an on-chain transaction for every order.
             </p>
             <div className="actions">
-              <Link to={cta.to} className="btn">{cta.label}</Link>
-              <a href="#how" className="btn btn-quiet">See how it works</a>
+              <Link to={cta.to} className="btn">
+                {cta.label}
+              </Link>
+              <a href="#how" className="btn btn-quiet">
+                See how it works
+              </a>
             </div>
-            <p className="fine">Runs on Arbitrum. Test mode uses Arbitrum Sepolia and Paystack test keys.</p>
+            <p className="fine">
+              Runs on Arbitrum. Test mode uses Arbitrum Sepolia and Paystack
+              test keys.
+            </p>
           </div>
           <PaymentExample />
         </section>
@@ -133,14 +187,27 @@ export default function Landing() {
           <div className="dev-copy">
             <h2>Add checkout in a few lines</h2>
             <p>
-              Create the payment on your server with your secret key, then open checkout in the browser with your publishable key.
-              Your keys are waiting in the dashboard as soon as you sign in.
+              Create the payment on your server with your secret key, then open
+              checkout in the browser with your publishable key. Your keys are
+              waiting in the dashboard as soon as you sign in.
             </p>
-            <Link to={cta.to} className="btn">{cta.label}</Link>
+            <Link to={cta.to} className="btn">
+              {cta.label}
+            </Link>
           </div>
           <div className="code-stack">
-            <div className="code"><div className="code-title">Your server</div><pre><code>{serverCode}</code></pre></div>
-            <div className="code"><div className="code-title">Your checkout page</div><pre><code>{browserCode}</code></pre></div>
+            <div className="code">
+              <div className="code-title">Your server</div>
+              <pre>
+                <code>{serverCode}</code>
+              </pre>
+            </div>
+            <div className="code">
+              <div className="code-title">Your checkout page</div>
+              <pre>
+                <code>{browserCode}</code>
+              </pre>
+            </div>
           </div>
         </section>
 
@@ -149,7 +216,10 @@ export default function Landing() {
             <h2>Built for getting paid</h2>
             <dl className="facts">
               {facts.map(([t, d]) => (
-                <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
+                <div key={t}>
+                  <dt>{t}</dt>
+                  <dd>{d}</dd>
+                </div>
               ))}
             </dl>
           </div>
@@ -158,15 +228,22 @@ export default function Landing() {
         <section className="closing">
           <div className="wrap">
             <h2>Create your account and get your keys</h2>
-            <p>Sign in with Google, add your payout address and create a secret key. It takes about a minute.</p>
-            <Link to={cta.to} className="btn btn-light">{cta.label}</Link>
+            <p>
+              Sign in with Google, add your payout address and create a secret
+              key. It takes about a minute.
+            </p>
+            <Link to={cta.to} className="btn btn-light">
+              {cta.label}
+            </Link>
           </div>
         </section>
       </main>
 
       <footer className="foot">
         <span className="wordmark">Xavier</span>
-        <span>Stablecoin checkout for customers who pay in local currency.</span>
+        <span>
+          Stablecoin checkout for customers who pay in local currency.
+        </span>
       </footer>
     </>
   );
