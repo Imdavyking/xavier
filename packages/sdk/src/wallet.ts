@@ -33,10 +33,16 @@ export async function connectWallet(clientId: string): Promise<WalletSession> {
       web3AuthNetwork: "sapphire_devnet",
       privateKeyProvider,
     } as never);
-    await w3a.initModal();
-    const provider = await w3a.connect();
+    await w3a.init();
+    const provider = (await w3a.connect()) as {
+      request: (args: {
+        method: string;
+        params?: unknown[];
+      }) => Promise<unknown>;
+    } | null;
+    if (!provider) throw new Error("no provider");
     const info = await w3a.getUserInfo();
-    const accounts = (await provider?.request({ method: "eth_accounts" })) as
+    const accounts = (await provider.request({ method: "eth_accounts" })) as
       | string[]
       | undefined;
     if (!accounts?.[0] || !info.email)
@@ -46,7 +52,7 @@ export async function connectWallet(clientId: string): Promise<WalletSession> {
       address,
       email: info.email,
       signHash: async (hash) =>
-        (await provider!.request({
+        (await provider.request({
           method: "personal_sign",
           params: [hash, address],
         })) as `0x${string}`,
