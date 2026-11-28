@@ -39,11 +39,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMerchant(null);
   }, []);
 
-  const logout = useCallback(async () => {
-    await api("/auth/logout", { method: "POST" }).catch(() => {});
-    setMerchant(null);
-  }, []);
-
   return (
     <Ctx.Provider value={{ merchant, loading, setMerchant, logout }}>
       {children}
