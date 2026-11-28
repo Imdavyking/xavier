@@ -14,14 +14,18 @@ export async function connectWallet(clientId: string): Promise<WalletSession> {
     const { Web3Auth } = await import("@web3auth/modal");
     const { EthereumPrivateKeyProvider } =
       await import("@web3auth/ethereum-provider");
+    const { CHAIN_NAMESPACES, WEB3AUTH_NETWORK } =
+      await import("@web3auth/base");
 
     const chainConfig = {
-      chainNamespace: "eip155" as const,
+      chainNamespace: CHAIN_NAMESPACES.EIP155,
       chainId: "0x66eee", // Arbitrum Sepolia
       rpcTarget: "https://sepolia-rollup.arbitrum.io/rpc",
       displayName: "Arbitrum Sepolia",
+      blockExplorerUrl: "https://sepolia.arbiscan.io",
       ticker: "ETH",
       tickerName: "Ethereum",
+      logo: "https://cryptologos.cc/logos/arbitrum-arb-logo.png",
     };
 
     const privateKeyProvider = new EthereumPrivateKeyProvider({
@@ -30,9 +34,10 @@ export async function connectWallet(clientId: string): Promise<WalletSession> {
 
     const w3a = new Web3Auth({
       clientId,
-      web3AuthNetwork: "sapphire_devnet",
+      web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
       privateKeyProvider,
     } as never);
+
     await w3a.init();
     const provider = (await w3a.connect()) as {
       request: (args: {
