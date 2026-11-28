@@ -1,6 +1,6 @@
 {
   "name": "@xaviersdk/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Xavier payments SDK",
   "license": "MIT",
   "type": "module",
@@ -30,8 +30,11 @@
     "@web3auth/modal": "^9.0.0"
   },
   "devDependencies": {
+    "@web3auth/modal": "^9.0.0",
     "tsup": "^8.3.0",
-    "typescript": "^5.6.0",
-    "@web3auth/modal": "^9.0.0"
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "@web3auth/ethereum-provider": "^9.7.0"
   }
 }
