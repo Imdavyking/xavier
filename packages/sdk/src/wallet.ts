@@ -8,7 +8,6 @@ export interface WalletSession {
 
 export async function connectWallet(clientId: string): Promise<WalletSession> {
   try {
-    
     const { Web3Auth } = await import("@web3auth/modal");
     const { WEB3AUTH_NETWORK } = await import("@web3auth/base");
 
@@ -18,13 +17,11 @@ export async function connectWallet(clientId: string): Promise<WalletSession> {
     } as never);
 
     await w3a.init();
-    const provider = (await w3a.connect()) as {
-      request: (args: {
-        method: string;
-        params?: unknown[];
-      }) => Promise<unknown>;
-    } | null;
+    await w3a.connect();
+
+    const provider = w3a.provider;
     if (!provider) throw new Error("no provider");
+
     const info = await w3a.getUserInfo();
     const accounts = (await provider.request({ method: "eth_accounts" })) as
       | string[]
@@ -32,6 +29,7 @@ export async function connectWallet(clientId: string): Promise<WalletSession> {
     if (!accounts?.[0] || !info.email)
       throw new Error("missing account or email");
     const address = accounts[0] as `0x${string}`;
+
     return {
       address,
       email: info.email,
