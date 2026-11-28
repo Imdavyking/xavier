@@ -27,7 +27,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@web3auth/base": "^11.0.0"
+    "@web3auth/base": "^9.7.0"
   },
   "peerDependencies": {
     "@web3auth/modal": "^11.0.0"
