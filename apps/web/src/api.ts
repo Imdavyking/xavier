@@ -16,15 +16,39 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string) { super(code); }
 }
 
-export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+const TOKEN_KEY = "xv_token";
+export const getToken = () => {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+export const setToken = (t: string | null) => {
+  try {
+    t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+  } catch {}
+};
+
+export async function api<T>(
+  path: string,
+  init?: { method?: string; body?: unknown },
+): Promise<T> {
+  const token = getToken();
   const res = await fetch(`${backendurl}/api/dashboard${path}`, {
     method: init?.method ?? "GET",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json", "x-xavier-csrf": "1" },
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
-  const json = (await res.json().catch(() => ({}))) as { error?: { code?: string } } & T;
-  if (!res.ok) throw new ApiError(res.status, json.error?.code ?? `http_${res.status}`);
+  const json = (await res.json().catch(() => ({}))) as {
+    error?: { code?: string };
+  } & T;
+  if (res.status === 401 && token) setToken(null); // expired or invalid token
+  if (!res.ok)
+    throw new ApiError(res.status, json.error?.code ?? `http_${res.status}`);
   return json;
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ApiError, api, type Merchant } from "../api";
+import { ApiError, api, setToken, type Merchant } from "../api";
 import { useAuth } from "../auth";
 
 declare global {
@@ -8,7 +8,11 @@ declare global {
     google?: {
       accounts: {
         id: {
-          initialize(o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string }): void;
+          initialize(o: {
+            client_id: string;
+            callback: (r: { credential: string }) => void;
+            ux_mode?: string;
+          }): void;
           renderButton(el: HTMLElement, o: Record<string, unknown>): void;
         };
       };
@@ -23,7 +27,10 @@ const loadGoogle = () =>
     s.src = "https://accounts.google.com/gsi/client";
     s.async = true;
     s.onload = () => ok();
-    s.onerror = () => { gsi = null; fail(new Error("gsi")); };
+    s.onerror = () => {
+      gsi = null;
+      fail(new Error("gsi"));
+    };
     document.head.appendChild(s);
   }));
 
@@ -37,13 +44,20 @@ export function GoogleButton() {
     let cancelled = false;
     (async () => {
       try {
-        const [{ googleClientId }] = await Promise.all([api<{ googleClientId: string }>("/config"), loadGoogle()]);
+        const [{ googleClientId }] = await Promise.all([
+          api<{ googleClientId: string }>("/config"),
+          loadGoogle(),
+        ]);
         if (cancelled || !ref.current) return;
         window.google!.accounts.id.initialize({
           client_id: googleClientId,
           callback: async ({ credential }) => {
             try {
-              const r = await api<{ merchant: Merchant }>("/auth/google", { method: "POST", body: { credential } });
+              const r = await api<{ token: string; merchant: Merchant }>(
+                "/auth/google",
+                { method: "POST", body: { credential } },
+              );
+              setToken(r.token);
               setMerchant(r.merchant);
               nav("/dashboard", { replace: true });
             } catch (e) {
@@ -56,19 +70,33 @@ export function GoogleButton() {
           },
         });
         window.google!.accounts.id.renderButton(ref.current, {
-          type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: 320,
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "rectangular",
+          width: 320,
         });
       } catch {
-        if (!cancelled) setError("Couldn't load Google sign-in. Check your connection and reload the page.");
+        if (!cancelled)
+          setError(
+            "Couldn't load Google sign-in. Check your connection and reload the page.",
+          );
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [nav, setMerchant]);
 
   return (
     <div>
       <div ref={ref} className="gbtn" />
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -79,16 +107,23 @@ export default function Login() {
   return (
     <main className="login">
       <div className="login-panel">
-        <Link to="/" className="wordmark">Xavier</Link>
+        <Link to="/" className="wordmark">
+          Xavier
+        </Link>
         <h1>Sign in to Xavier</h1>
-        <p className="muted">New here? Signing in with Google creates your merchant account and your API keys.</p>
+        <p className="muted">
+          New here? Signing in with Google creates your merchant account and
+          your API keys.
+        </p>
         <GoogleButton />
         <p className="fine">We only read your name, email and profile photo.</p>
       </div>
       <aside className="login-aside" aria-hidden="true">
         <div className="ticket">
-          <span>Customer pays</span><strong className="naira">₦3,214,500.00</strong>
-          <span>You receive</span><strong className="usd">2,000.00 USDG</strong>
+          <span>Customer pays</span>
+          <strong className="naira">₦3,214,500.00</strong>
+          <span>You receive</span>
+          <strong className="usd">2,000.00 USDG</strong>
         </div>
       </aside>
     </main>

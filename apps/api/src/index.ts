@@ -33,9 +33,8 @@ app.use(
   "/api/dashboard/*",
   cors({
     origin: (origin) => (FRONTEND_URLS.includes(origin) ? origin : null),
-    allowHeaders: ["content-type", "x-csrf-token", "x-xavier-csrf"],
+    allowHeaders: ["content-type", "authorization"],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    credentials: true,
   }),
 );
 

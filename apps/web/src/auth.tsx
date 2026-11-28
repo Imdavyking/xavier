@@ -1,5 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ApiError, api, type Merchant } from "./api";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { ApiError, api, getToken, setToken, type Merchant } from "./api";
 
 interface AuthState {
   merchant: Merchant | null;
@@ -15,10 +22,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!getToken()) {
+      setLoading(false);
+      return;
+    }
     api<Merchant>("/me")
       .then(setMerchant)
-      .catch((e) => { if (!(e instanceof ApiError && e.status === 401)) console.error(e); })
+      .catch((e) => {
+        if (!(e instanceof ApiError && e.status === 401)) console.error(e);
+      })
       .finally(() => setLoading(false));
+  }, []);
+
+  const logout = useCallback(async () => {
+    setToken(null);
+    setMerchant(null);
   }, []);
 
   const logout = useCallback(async () => {
@@ -26,5 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMerchant(null);
   }, []);
 
-  return <Ctx.Provider value={{ merchant, loading, setMerchant, logout }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ merchant, loading, setMerchant, logout }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
