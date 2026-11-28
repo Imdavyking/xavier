@@ -86,8 +86,12 @@ dashboard.post(
           },
         });
 
-    await startSession(c, merchant.id);
-    return c.json({ merchant: publicMerchant(merchant), isNew: !existing });
+    const token = await startSession(c, merchant.id);
+    return c.json({
+      token,
+      merchant: publicMerchant(merchant),
+      isNew: !existing,
+    });
   },
 );
 
