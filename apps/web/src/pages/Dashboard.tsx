@@ -201,7 +201,6 @@ function PaymentsTable({
               <td>{p.reference ?? <span className="muted">–</span>}</td>
               <td>{p.payerEmail ?? <span className="muted">–</span>}</td>
               <td>
-                kkkkkkkkkkkkkkkkkkkkkkkkkkk
                 {p.metadata && Object.keys(p.metadata).length > 0 ? (
                   <ul className="meta">
                     {Object.entries(p.metadata).map(([k, v]) => (
