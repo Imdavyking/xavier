@@ -50,6 +50,7 @@ export class Xavier {
         : input.amount;
     const res = await this.http<{
       fiat: { currency: string; amountMinor: number };
+      available?: boolean;
     }>(
       `/v1/quote?amount=${encodeURIComponent(amount)}&currency=usdg&country=${this.country}`,
     );
@@ -57,6 +58,7 @@ export class Xavier {
       amount,
       fiat: res.fiat,
       formatted: formatMoney(res.fiat.amountMinor, res.fiat.currency),
+      available: res.available !== false, // older API versions omit the flag
     };
   }
 

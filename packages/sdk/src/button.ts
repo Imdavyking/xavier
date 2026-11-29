@@ -130,18 +130,15 @@ export function mountPayButton(
       const q = await opts.xavier.quote(opts.payment);
       if (mine !== seq || destroyed) return;
       price = q.formatted;
-      blocked = false; // a previously refused quote (region / liquidity) may have cleared
-      message = "";
+      // Price stays visible when Xavier can't settle right now; the button is just disabled.
+      blocked = !q.available;
+      message = q.available ? "" : MESSAGES.TEMPORARILY_UNAVAILABLE;
     } catch (e) {
       if (mine !== seq || destroyed) return;
       // Keep the last good price on a transient failure; otherwise fall back to the USDG label.
-      if (
-        isXavierError(e) &&
-        (e.code === "UNSUPPORTED_REGION" ||
-          e.code === "TEMPORARILY_UNAVAILABLE")
-      ) {
+      if (isXavierError(e) && e.code === "UNSUPPORTED_REGION") {
         blocked = true;
-        message = MESSAGES[e.code];
+        message = MESSAGES.UNSUPPORTED_REGION;
       }
     } finally {
       if (mine === seq && !destroyed) {

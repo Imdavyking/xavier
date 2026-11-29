@@ -25,6 +25,8 @@ export interface Quote {
   fiat: { currency: string; amountMinor: number };
   /** Ready-to-display price, e.g. "₦35,000". */
   formatted: string;
+  /** False when Xavier can't settle this payment right now. Show the price but don't let the buyer pay. */
+  available: boolean;
 }
 
 export type PaymentStatus =

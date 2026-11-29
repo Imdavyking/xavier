@@ -26,10 +26,6 @@ quote.get("/", zValidator("query", querySchema), async (c) => {
   const region = FIAT_BY_COUNTRY[country];
   if (!region) return c.json({ error: { code: "unsupported_region" } }, 422);
 
-  // Don't advertise a price we couldn't settle; the SDK disables the button on this.
-  if (!(await hasLiquidity(amount)))
-    return c.json({ error: { code: "insufficient_liquidity" } }, 503);
-
   let rate: number;
   try {
     rate = await usdRate(region.currency);
@@ -38,8 +34,13 @@ quote.get("/", zValidator("query", querySchema), async (c) => {
     return c.json({ error: { code: "fx_unavailable" } }, 503);
   }
 
+  // Still return the price when we can't settle right now; `available: false` tells the SDK to show it but disable
+  // the button. /checkout independently refuses (503 insufficient_liquidity) so nobody is charged.
+  const available = await hasLiquidity(amount);
+
   c.header("Cache-Control", "public, max-age=30");
   return c.json({
     fiat: { currency: region.currency, amountMinor: toMinor(amount, rate) },
+    available,
   });
 });
