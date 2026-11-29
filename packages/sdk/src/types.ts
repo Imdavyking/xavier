@@ -43,6 +43,7 @@ export interface PaymentResult {
 
 export type XavierErrorCode =
   | "UNSUPPORTED_REGION"
+  | "TEMPORARILY_UNAVAILABLE"
   | "USER_CANCELLED"
   | "WALLET_FAILED"
   | "API_ERROR"

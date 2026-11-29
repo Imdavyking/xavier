@@ -31,6 +31,8 @@ export interface PayButtonHandle {
 
 const MESSAGES: Record<XavierErrorCode, string> = {
   UNSUPPORTED_REGION: "Crypto payments aren't available in your region yet.",
+  TEMPORARILY_UNAVAILABLE:
+    "Payments are temporarily unavailable. Please try again later.",
   WALLET_FAILED: "Couldn't open your wallet. Please try again.",
   API_ERROR: "Something went wrong. Please try again.",
   TIMEOUT:
@@ -128,12 +130,18 @@ export function mountPayButton(
       const q = await opts.xavier.quote(opts.payment);
       if (mine !== seq || destroyed) return;
       price = q.formatted;
+      blocked = false; // a previously refused quote (region / liquidity) may have cleared
+      message = "";
     } catch (e) {
       if (mine !== seq || destroyed) return;
       // Keep the last good price on a transient failure; otherwise fall back to the USDG label.
-      if (isXavierError(e) && e.code === "UNSUPPORTED_REGION") {
+      if (
+        isXavierError(e) &&
+        (e.code === "UNSUPPORTED_REGION" ||
+          e.code === "TEMPORARILY_UNAVAILABLE")
+      ) {
         blocked = true;
-        message = MESSAGES.UNSUPPORTED_REGION;
+        message = MESSAGES[e.code];
       }
     } finally {
       if (mine === seq && !destroyed) {

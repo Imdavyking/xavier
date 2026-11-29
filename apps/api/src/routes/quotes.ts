@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { FIAT_BY_COUNTRY } from "../lib/region.js";
 import { toMinor, usdRate } from "../services/fx.js";
+import { hasLiquidity } from "../services/liquidity.js";
 
 const querySchema = z.object({
   amount: z
@@ -24,6 +25,10 @@ quote.get("/", zValidator("query", querySchema), async (c) => {
   const { amount, country } = c.req.valid("query");
   const region = FIAT_BY_COUNTRY[country];
   if (!region) return c.json({ error: { code: "unsupported_region" } }, 422);
+
+  // Don't advertise a price we couldn't settle; the SDK disables the button on this.
+  if (!(await hasLiquidity(amount)))
+    return c.json({ error: { code: "insufficient_liquidity" } }, 503);
 
   let rate: number;
   try {

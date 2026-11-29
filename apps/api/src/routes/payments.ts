@@ -6,6 +6,7 @@ import { db } from "../lib/db.js";
 import { env } from "../lib/env.js";
 import { FIAT_BY_COUNTRY } from "../lib/region.js";
 import { toMinor, usdRate } from "../services/fx.js";
+import { hasLiquidity } from "../services/liquidity.js";
 import { initializeTransaction } from "../services/paystack.js";
 import {
   isValidOwnerSignature,
@@ -115,6 +116,14 @@ payments.post(
     if (!payment) return c.json({ error: { code: "not_found" } }, 404);
     if (!["PENDING", "AWAITING_PAYMENT"].includes(payment.status)) {
       return c.json({ error: { code: "invalid_state" } }, 409);
+    }
+
+    // Refuse before the buyer is charged: if we can't pay the merchant, don't take the money.
+    if (!(await hasLiquidity(payment.amountUsdg, payment.id))) {
+      console.error(
+        `[checkout ${payment.id}] refused: treasury cannot cover ${payment.amountUsdg} USDG`,
+      );
+      return c.json({ error: { code: "insufficient_liquidity" } }, 503);
     }
 
     // Build the sponsored UserOp up front. Never block checkout on it: without a signature we settle directly.
