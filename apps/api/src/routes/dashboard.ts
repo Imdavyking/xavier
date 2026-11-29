@@ -169,6 +169,7 @@ dashboard.get(
         status: p.status,
         amountUsdg: p.amountUsdg,
         reference: p.merchantRef ?? p.id,
+        metadata: p.metadata,
         fiat:
           p.fiatAmountMinor != null
             ? { currency: p.fiatCurrency, amountMinor: p.fiatAmountMinor }

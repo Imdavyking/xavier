@@ -1,19 +1,50 @@
 import { backendurl } from "./constants";
 
 export interface Merchant {
-  id: string; name: string; email: string; picture: string | null; payoutAddress: string | null;
-  publishableKey: string; secretKeyHint: string | null; allowClientAmounts: boolean;
+  id: string;
+  name: string;
+  email: string;
+  picture: string | null;
+  payoutAddress: string | null;
+  publishableKey: string;
+  secretKeyHint: string | null;
+  allowClientAmounts: boolean;
 }
-export type PaymentStatus = "PENDING" | "AWAITING_PAYMENT" | "PAID" | "SETTLING" | "SETTLED" | "FAILED";
+export type PaymentStatus =
+  | "PENDING"
+  | "AWAITING_PAYMENT"
+  | "PAID"
+  | "SETTLING"
+  | "SETTLED"
+  | "FAILED";
 export interface PaymentRow {
-  id: string; status: PaymentStatus; amountUsdg: string; reference: string | null;
-  fiat: { currency: string; amountMinor: number } | null; payerEmail: string | null; payerAccount: string | null;
-  txHash: string | null; settlementMode: string | null; failureReason: string | null; createdAt: string;
+  id: string;
+  status: PaymentStatus;
+  amountUsdg: string;
+  reference: string | null;
+  fiat: { currency: string; amountMinor: number } | null;
+  payerEmail: string | null;
+  payerAccount: string | null;
+  txHash: string | null;
+  settlementMode: string | null;
+  failureReason: string | null;
+  createdAt: string;
+  metadata: Record<string, string> | null;
 }
-export interface Overview { windowDays: number; settledCount: number; volumeUsdg: string; byStatus: Record<string, number> }
+export interface Overview {
+  windowDays: number;
+  settledCount: number;
+  volumeUsdg: string;
+  byStatus: Record<string, number>;
+}
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string) { super(code); }
+  constructor(
+    public status: number,
+    public code: string,
+  ) {
+    super(code);
+  }
 }
 
 const TOKEN_KEY = "xv_token";
@@ -53,6 +84,9 @@ export async function api<T>(
 }
 
 export const EXPLORER_TX = "https://sepolia.arbiscan.io/tx/";
-export const shorten = (v: string, a = 6, b = 4) => (v.length > a + b + 1 ? `${v.slice(0, a)}…${v.slice(-b)}` : v);
+export const shorten = (v: string, a = 6, b = 4) =>
+  v.length > a + b + 1 ? `${v.slice(0, a)}…${v.slice(-b)}` : v;
 export const money = (minor: number, currency: string) =>
-  new Intl.NumberFormat("en-NG", { style: "currency", currency }).format(minor / 100);
+  new Intl.NumberFormat("en-NG", { style: "currency", currency }).format(
+    minor / 100,
+  );

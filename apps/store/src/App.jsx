@@ -78,7 +78,12 @@ function ProductCard({ product, onPay }) {
     setState("pending");
     setResult(null);
     try {
-      const res = await xavier.pay({ currency: "usdg", amount: product.price });
+      const res = await xavier.pay({
+        currency: "usdg",
+        amount: product.price,
+        reference: `order_${Date.now()}`,
+        metadata: { item: product.name, sku: String(product.id) },
+      });
       setResult(res);
       setState("success");
     } catch (err) {

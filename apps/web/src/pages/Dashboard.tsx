@@ -174,6 +174,8 @@ function PaymentsTable({
             <th className="num">Amount</th>
             <th className="num">Customer paid</th>
             <th>Reference</th>
+            <th>Customer</th>
+            <th>Details</th>
             <th>Transaction</th>
           </tr>
         </thead>
@@ -197,6 +199,20 @@ function PaymentsTable({
                 {p.fiat ? money(p.fiat.amountMinor, p.fiat.currency) : "–"}
               </td>
               <td>{p.reference ?? <span className="muted">–</span>}</td>
+              <td>{p.payerEmail ?? <span className="muted">–</span>}</td>
+              <td>
+                {p.metadata && Object.keys(p.metadata).length > 0 ? (
+                  <ul className="meta">
+                    {Object.entries(p.metadata).map(([k, v]) => (
+                      <li key={k}>
+                        <small>{k}:</small> {String(v)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span className="muted">–</span>
+                )}
+              </td>
               <td>
                 {p.txHash ? (
                   <a
