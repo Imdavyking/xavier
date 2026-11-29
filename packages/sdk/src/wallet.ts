@@ -8,92 +8,74 @@ export interface WalletSession {
   signHash(hash: `0x${string}`): Promise<`0x${string}`>;
 }
 
+type RpcProvider = {
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+};
+
+function isRpcProvider(p: unknown): p is RpcProvider {
+  return (
+    typeof p === "object" &&
+    p !== null &&
+    typeof (p as { request?: unknown }).request === "function"
+  );
+}
+
 /** Web3Auth social login → embedded wallet. Loaded lazily so the bundle cost is paid only at checkout. */
 export async function connectWallet(clientId: string): Promise<WalletSession> {
   try {
-    const { Web3Auth, CONNECTOR_INITIAL_AUTHENTICATION_MODE } =
-      await import("@web3auth/modal");
-    const { EthereumPrivateKeyProvider } =
-      await import("@web3auth/ethereum-provider");
-    const { CHAIN_NAMESPACES, WEB3AUTH_NETWORK } =
-      await import("@web3auth/base");
+    const {
+      Web3Auth,
+      WEB3AUTH_NETWORK,
+      CHAIN_NAMESPACES,
+      CONNECTOR_INITIAL_AUTHENTICATION_MODE,
+    } = await import("@web3auth/modal");
 
-    const chainConfig = {
-      chainNamespace: CHAIN_NAMESPACES.EIP155,
-      chainId: "0x66eee", // Arbitrum Sepolia
-      rpcTarget:
-        "https://api.web3auth.io/infura-service/v1/0x66eee/BIaUahb9wX3hfc132LpaIXYFS3w2iqHU2NC7lSEm6fxjZQ1dbhg_h8gS0Hf0CKb7Hxl6NqSecCD307NoOf_Vtl4",
-      displayName: "Arbitrum Sepolia",
-      blockExplorerUrl: "https://sepolia.arbiscan.io",
-      ticker: "ETH",
-      tickerName: "Ethereum",
-      logo: "https://cryptologos.cc/logos/arbitrum-arb-logo.png",
-    };
-
-    const privateKeyProvider = new EthereumPrivateKeyProvider({
-      config: { chainConfig },
-    });
+    const chainId = "0x66eee"; // Arbitrum Sepolia
 
     const w3a = new Web3Auth({
       clientId,
       web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
-      privateKeyProvider,
-      multiInjectedProviderDiscovery: false,
-      // v11: CONNECT_AND_SIGN waits for AUTHORIZED which may never fire under some chain configs.
-      // CONNECT_ONLY settles on CONNECTED — same behaviour as v10.
+      chains: [
+        {
+          chainNamespace: CHAIN_NAMESPACES.EIP155,
+          chainId,
+          rpcTarget:
+            "https://api.web3auth.io/infura-service/v1/0x66eee/BIaUahb9wX3hfc132LpaIXYFS3w2iqHU2NC7lSEm6fxjZQ1dbhg_h8gS0Hf0CKb7Hxl6NqSecCD307NoOf_Vtl4",
+          displayName: "Arbitrum Sepolia",
+          blockExplorerUrl: "https://sepolia.arbiscan.io",
+          ticker: "ETH",
+          tickerName: "Ethereum",
+          logo: "https://cryptologos.cc/logos/arbitrum-arb-logo.png",
+        },
+      ],
+      defaultChainId: chainId,
+      // CONNECT_AND_SIGN waits for AUTHORIZED, which may never fire; CONNECT_ONLY settles on CONNECTED.
       initialAuthenticationMode:
         CONNECTOR_INITIAL_AUTHENTICATION_MODE.CONNECT_ONLY,
     } as never);
 
     await w3a.init();
 
-    // v11: connect() returns a CONNECTION object, not a provider.
-    // The EVM provider lives on the "auth" connector.
     const connection = await w3a.connect();
     if (!connection) throw new Error("User cancelled or no provider returned");
 
-    // Get the EVM provider from the auth connector (v11 pattern).
-    const authConnector = (
+    // v11: the EVM provider is on the connection (AgriBridge reads connection.ethereumProvider);
+    // fall back to the "auth" connector like before.
+    const fromConnection = (connection as { ethereumProvider?: unknown })
+      .ethereumProvider;
+    const fromConnector = (
       w3a as unknown as {
-        getConnector(name: string): { provider: unknown } | null;
+        getConnector(n: string): { provider: unknown } | null;
       }
-    ).getConnector("auth");
+    ).getConnector("auth")?.provider;
 
-    const provider = authConnector?.provider as
-      | {
-          request: (args: {
-            method: string;
-            params?: unknown[];
-          }) => Promise<unknown>;
-        }
-      | null
-      | undefined;
-
-    type RpcProvider = {
-      request: (args: {
-        method: string;
-        params?: unknown[];
-      }) => Promise<unknown>;
-    };
-
-    function isRpcProvider(p: unknown): p is RpcProvider {
-      return (
-        typeof p === "object" &&
-        p !== null &&
-        typeof (p as { request?: unknown }).request === "function"
-      );
-    }
-
-    const rpcProvider: RpcProvider = isRpcProvider(provider)
-      ? provider
-      : isRpcProvider(connection)
-        ? connection
-        : (() => {
-            throw new Error("no provider");
-          })();
+    const provider = isRpcProvider(fromConnection)
+      ? fromConnection
+      : fromConnector;
+    if (!isRpcProvider(provider)) throw new Error("no provider");
 
     const info = await w3a.getUserInfo();
-    const accounts = (await rpcProvider.request({ method: "eth_accounts" })) as
+    const accounts = (await provider.request({ method: "eth_accounts" })) as
       | string[]
       | undefined;
     if (!accounts?.[0] || !info.email)
@@ -104,12 +86,13 @@ export async function connectWallet(clientId: string): Promise<WalletSession> {
       address,
       email: info.email,
       signHash: async (hash) =>
-        (await rpcProvider.request({
+        (await provider.request({
           method: "personal_sign",
           params: [hash, address],
         })) as `0x${string}`,
     };
   } catch (e) {
+    console.error("connectWallet failed", e);
     throw new XavierError(
       "WALLET_FAILED",
       e instanceof Error ? e.message : undefined,
