@@ -7,6 +7,7 @@ import { cors } from "hono/cors";
 import { env } from "./lib/env.js";
 import { dashboard } from "./routes/dashboard.js";
 import { payments } from "./routes/payments.js";
+import { quote } from "./routes/quotes.js";
 import { webhooks } from "./routes/webhooks.js";
 import { startSettlementWorker } from "./services/settlement.js";
 
@@ -40,6 +41,7 @@ app.use(
 
 app.get("/health", (c) => c.json({ ok: true }));
 app.route("/v1/payments", payments);
+app.route("/v1/quote", quote);
 app.route("/webhooks", webhooks);
 app.route("/api/dashboard", dashboard); // cookie session + CSRF header
 

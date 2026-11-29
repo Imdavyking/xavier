@@ -15,9 +15,25 @@ export interface PayItem {
 }
 
 /** Create the payment server-side with your secret key, then pass its id here. */
-export interface PayWithIdInput { paymentId: string }
+export interface PayWithIdInput {
+  paymentId: string;
+}
 
-export type PaymentStatus = "PENDING" | "AWAITING_PAYMENT" | "PAID" | "SETTLING" | "SETTLED" | "FAILED";
+export interface Quote {
+  /** USDG amount being quoted, as a decimal string. */
+  amount: string;
+  fiat: { currency: string; amountMinor: number };
+  /** Ready-to-display price, e.g. "₦35,000". */
+  formatted: string;
+}
+
+export type PaymentStatus =
+  | "PENDING"
+  | "AWAITING_PAYMENT"
+  | "PAID"
+  | "SETTLING"
+  | "SETTLED"
+  | "FAILED";
 
 export interface PaymentResult {
   id: string;
@@ -26,10 +42,18 @@ export interface PaymentResult {
 }
 
 export type XavierErrorCode =
-  | "UNSUPPORTED_REGION" | "USER_CANCELLED" | "WALLET_FAILED" | "API_ERROR" | "TIMEOUT" | "PAYMENT_FAILED";
+  | "UNSUPPORTED_REGION"
+  | "USER_CANCELLED"
+  | "WALLET_FAILED"
+  | "API_ERROR"
+  | "TIMEOUT"
+  | "PAYMENT_FAILED";
 
 export class XavierError extends Error {
-  constructor(public code: XavierErrorCode, message?: string) {
+  constructor(
+    public code: XavierErrorCode,
+    message?: string,
+  ) {
     super(message ?? code);
     this.name = "XavierError";
   }

@@ -39,6 +39,42 @@ if (result.status === "succeeded") {
 
 > The method names above are illustrative. Adjust them to match your SDK's exports.
 
+## Pay button
+
+A drop-in "Pay ₦35,000" button. It fetches the fiat price for the buyer's country, shows it on the button, and runs the full checkout (wallet login, confirmation, card/bank payment, settlement) on click.
+
+```ts
+import { Xavier, mountPayButton } from "@xaviersdk/sdk";
+
+const xavier = new Xavier({ publishableKey: "xv_pk_..." });
+
+mountPayButton(document.getElementById("pay")!, {
+  xavier,
+  payment: { currency: "usdg", amount: "22.50" }, // or { paymentId } created server-side
+  onSuccess: (r) => console.log("Paid", r.id),
+});
+```
+
+React:
+
+```tsx
+import { XavierPayButton } from "@xaviersdk/sdk/react";
+
+<XavierPayButton xavier={xavier} payment={{ currency: "usdg", amount: "22.50" }} onSuccess={(r) => ...} />
+```
+
+| Option      | Description                                                            |
+| ----------- | ---------------------------------------------------------------------- |
+| `payment`   | `PayItem` or `{ paymentId }`.                                          |
+| `label`     | `(price) => string`. Default `Pay ${price}`.                           |
+| `theme`     | `"dark"` (default) or `"light"`.                                       |
+| `refreshMs` | Re-quote interval while idle. Default 60000, `0` disables.             |
+| `disabled`  | Disable the button.                                                    |
+| `onSuccess` | Called with the `PaymentResult` once settled.                          |
+| `onError`   | Called with a `XavierError` (including `USER_CANCELLED`).              |
+
+If the quote can't be fetched, the button falls back to `Pay 22.50 USDG`. `xavier.quote(payment)` is also available if you want to render the price yourself.
+
 ## API keys
 
 | Key type    | Prefix    | Where to use it                                 |
