@@ -7,6 +7,10 @@ export const env = z
     PORT: z.coerce.number().default(8787),
     DATABASE_URL: z.string(),
     PAYSTACK_SECRET_KEY: z.string().startsWith("sk_"),
+    // Stripe (US buyers). Leave unset to disable.
+    STRIPE_SECRET_KEY: z.string().startsWith("sk_").optional(),
+    STRIPE_PUBLISHABLE_KEY: z.string().startsWith("pk_").optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
     WEB3AUTH_CLIENT_ID: z.string().min(1),
     ARB_RPC_URL: z.string().url(),
     USDG_ADDRESS: z.string().regex(hex(40)),

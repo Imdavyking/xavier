@@ -1,5 +1,6 @@
 import { createHttp } from "./http.js";
 import { openPaystack } from "./paystack.js";
+import { openStripe } from "./stripe.js";
 import { confirmPayment } from "./ui.js";
 import { connectWallet } from "./wallet.js";
 import { formatMoney } from "./format.js";
@@ -77,7 +78,8 @@ export class Xavier {
     const wallet = await connectWallet(config.web3authClientId);
 
     const checkout = await this.http<{
-      accessCode: string;
+      accessCode: string | null;
+      stripe?: { clientSecret: string; publishableKey: string } | null;
       fiat: { currency: string; amountMinor: number };
       authorization: {
         userOpHash: `0x${string}`;
@@ -118,7 +120,14 @@ export class Xavier {
       }
     }
 
-    await openPaystack(checkout.accessCode);
+    if (checkout.stripe) {
+      await openStripe(
+        checkout.stripe.clientSecret,
+        checkout.stripe.publishableKey,
+      );
+    } else {
+      await openPaystack(checkout.accessCode!);
+    }
     return this.waitForSettlement(created.id);
   }
 

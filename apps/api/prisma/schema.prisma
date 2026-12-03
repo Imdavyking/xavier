@@ -45,6 +45,7 @@ model Payment {
   payerEmail       String?
   payerAddress     String?
   paystackAccess   String?
+  stripeIntentId   String?
   // Sponsored (ERC-4337) settlement. payerAddress = Web3Auth owner EOA; payerAccount = its smart account.
   payerAccount     String?
   userOp           Json?

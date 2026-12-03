@@ -13,6 +13,7 @@ import {
   prepareSponsoredOp,
   sponsoredEnabled,
 } from "../services/sponsored.js";
+import { upsertPaymentIntent } from "../services/stripe.js";
 
 const createSchema = z.object({
   currency: z.literal("usdg"),
@@ -142,12 +143,25 @@ payments.post(
 
     const rate = await usdRate(region.currency);
     const amountMinor = toMinor(payment.amountUsdg, rate);
-    const { accessCode } = await initializeTransaction({
-      email,
-      amountMinor,
-      reference: payment.id,
-      metadata: { merchantId: payment.merchantId },
-    });
+    let accessCode: string | null = null;
+    let stripeIntent: Awaited<ReturnType<typeof upsertPaymentIntent>> | null =
+      null;
+    if (region.provider === "stripe") {
+      stripeIntent = await upsertPaymentIntent({
+        intentId: payment.stripeIntentId,
+        email,
+        amountMinor,
+        paymentId: payment.id,
+        merchantId: payment.merchantId,
+      });
+    } else {
+      ({ accessCode } = await initializeTransaction({
+        email,
+        amountMinor,
+        reference: payment.id,
+        metadata: { merchantId: payment.merchantId },
+      }));
+    }
 
     await db.payment.update({
       where: { id: payment.id },
@@ -159,6 +173,7 @@ payments.post(
         payerEmail: email,
         payerAddress,
         paystackAccess: accessCode,
+        stripeIntentId: stripeIntent?.intentId, // undefined keeps any earlier intent
         payerAccount: sponsored?.payerAccount ?? null,
         userOp: (sponsored?.userOp as object | undefined) ?? undefined,
         userOpHash: sponsored?.userOpHash ?? null,
@@ -168,6 +183,12 @@ payments.post(
     });
     return c.json({
       accessCode,
+      stripe: stripeIntent
+        ? {
+            clientSecret: stripeIntent.clientSecret,
+            publishableKey: env.STRIPE_PUBLISHABLE_KEY,
+          }
+        : null,
       fiat: { currency: region.currency, amountMinor },
       provider: region.provider,
       authorization: sponsored
