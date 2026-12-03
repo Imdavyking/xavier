@@ -40,9 +40,7 @@ function PaymentExample() {
       <div className="flow-end">
         <span className="flow-who">Customer pays</span>
         <strong className="flow-amt naira">₦{fmt(3_214_500 * p)}</strong>
-        <span className="flow-how">
-          Card, bank transfer or USSD through Paystack
-        </span>
+        <span className="flow-how">Card or bank payment in their currency</span>
       </div>
       <div className="flow-track" aria-hidden="true">
         <span className="flow-line">
@@ -74,12 +72,12 @@ const steps = [
     d: "They log in with Google through Web3Auth. There is no wallet to install and no gas to buy.",
   },
   {
-    t: "They see the price in naira",
-    d: "Xavier converts your USDG price at a rate locked for that payment, so the amount can't drift mid-checkout.",
+    t: "They see the price in their own currency",
+    d: "Xavier converts your USDG price at a rate locked for that payment, so the amount can't drift mid-checkout. Naira and US dollars today, more currencies to come.",
   },
   {
-    t: "They pay with Paystack",
-    d: "Card, bank transfer or USSD. Xavier checks the amount and currency against the locked quote before it moves any funds.",
+    t: "They pay locally",
+    d: "Card or bank payment through Paystack (naira) or Stripe (US dollars). Xavier checks the amount and currency against the locked quote before it moves any funds.",
   },
   {
     t: "You receive USDG",
@@ -106,7 +104,7 @@ const result = await xavier.pay({ paymentId: id });
 const facts = [
   [
     "Rate locked per payment",
-    "Customers see the final naira price before they pay. A market move doesn't change a payment that's already open.",
+    "Customers see the final price in their own currency before they pay. A market move doesn't change a payment that's already open.",
   ],
   [
     "No wallet for customers",
@@ -146,11 +144,11 @@ export default function Landing() {
       <main>
         <section className="hero">
           <div className="hero-copy">
-            <h1>Get paid in USDG. Your customers pay in naira.</h1>
+            <h1>Get paid in USDG. Your customers pay in their own currency.</h1>
             <p className="lede">
-              Xavier turns a naira payment into USDG in your wallet. Customers
-              sign in with Google, see the price in their own currency and pay.
-              You get an on-chain transaction for every order.
+              Xavier turns a local-currency payment into USDG in your wallet.
+              Customers sign in with Google, see the price in their own currency
+              and pay. You get an on-chain transaction for every order.
             </p>
             <div className="actions">
               <Link to={cta.to} className="btn">
@@ -161,8 +159,8 @@ export default function Landing() {
               </a>
             </div>
             <p className="fine">
-              Runs on Arbitrum. Test mode uses Arbitrum Sepolia and Paystack
-              test keys.
+              Runs on Arbitrum. Test mode uses Arbitrum Sepolia and Paystack or
+              Stripe test keys.
             </p>
           </div>
           <PaymentExample />

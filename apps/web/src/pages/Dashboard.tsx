@@ -70,7 +70,7 @@ function Overview({ merchant }: { merchant: Merchant }) {
       done: (data?.byStatus && Object.keys(data.byStatus).length > 0) ?? false,
       label: "Take a test payment",
       to: "keys",
-      hint: "Add the SDK to your checkout and pay with a Paystack test card.",
+      hint: "Add the SDK to your checkout and pay with a Paystack or Stripe test card.",
     },
   ];
   const remaining = tasks.filter((t) => !t.done).length;

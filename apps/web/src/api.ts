@@ -86,7 +86,9 @@ export async function api<T>(
 export const EXPLORER_TX = "https://sepolia.arbiscan.io/tx/";
 export const shorten = (v: string, a = 6, b = 4) =>
   v.length > a + b + 1 ? `${v.slice(0, a)}…${v.slice(-b)}` : v;
-export const money = (minor: number, currency: string) =>
-  new Intl.NumberFormat("en-NG", { style: "currency", currency }).format(
-    minor / 100,
-  );
+/** Formats a minor-unit amount in any ISO currency, using the viewer's locale and the currency's own decimals. */
+export const money = (minor: number, currency: string) => {
+  const f = new Intl.NumberFormat(undefined, { style: "currency", currency });
+  const digits = f.resolvedOptions().maximumFractionDigits ?? 2;
+  return f.format(minor / 10 ** digits);
+};
