@@ -4,7 +4,7 @@ import { XavierPayButton } from "@xaviersdk/sdk/react";
 
 const xavier = new Xavier({
   publishableKey: "xv_pk_9d187e64ab8625d7f50003d4ef8f6e2f",
-  country: "NG",
+  country: "US",
 });
 
 const PRODUCTS = [
